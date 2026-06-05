@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Propuesta{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container container-narrow">
+        <div class="page-header-center">
+            <h1 class="page-title">Crear Nueva Propuesta</h1>
+            <p class="page-subtitle">
+                Redacta tu iniciativa legislativa ciudadana. Necesitarás recolectar
+                25,000 firmas para que sea enviada al Congreso.
+            </p>
+        </div>
+
+        <div class="form-card">
+            <form method="POST" action="{{ url_for('crear_propuesta') }}" id="formCrearPropuesta">
+                
+                <!-- Campo: DNI del Creador -->
+                <div class="form-group">
+                    <label for="dni_creador" class="form-label">
+                        DNI del Creador <span class="required">*</span>
+                    </label>
+                    <input type="text" 
+                            id="dni_creador" 
+                            name="dni_creador" 
+                            class="form-input dni-input" 
+                            placeholder="Ingresa tu DNI de 8 dígitos"
+                            maxlength="8"
+                            pattern="\d{8}"
+                            inputmode="numeric"
+                            required>
+                    <span class="form-hint" id="dniHint">Debe ser exactamente 8 dígitos numéricos</span>
+                    <span class="form-error" id="dniError" style="display:none;">El DNI debe tener 8 dígitos numéricos</span>
+                </div>
+
+                <!-- Campo: Título -->
+                <div class="form-group">
+                    <label for="titulo" class="form-label">
+                        Título de la Propuesta <span class="required">*</span>
+                    </label>
+                    <input type="text" 
+                            id="titulo" 
+                            name="titulo" 
+                            class="form-input" 
+                            placeholder="Ej: Ley de Transparencia Digital para Entidades Públicas"
+                            maxlength="200"
+                            required>
+                    <div class="char-counter">
+                        <span id="tituloCount">0</span>/200 caracteres
+                    </div>
+                </div>
+
+                <!-- Campo: Descripción -->
+                <div class="form-group">
+                    <label for="descripcion" class="form-label">
+                        Descripción <span class="required">*</span>
+                    </label>
+                    <textarea id="descripcion" 
+                                name="descripcion" 
+                                class="form-textarea" 
+                                rows="6"
+                                placeholder="Describe detalladamente el contenido de tu propuesta legislativa..."
+                                required></textarea>
+                    <div class="char-counter">
+                        <span id="descripcionCount">0</span> caracteres
+                    </div>
+                </div>
+
+                <!-- Campo: Justificación -->
+                <div class="form-group">
+                    <label for="justificacion" class="form-label">
+                        Justificación <span class="required">*</span>
+                    </label>
+                    <textarea id="justificacion" 
+                                name="justificacion" 
+                                class="form-textarea" 
+                                rows="5"
+                                placeholder="Explica por qué esta propuesta es necesaria y qué problema busca resolver..."
+                                required></textarea>
+                    <div class="char-counter">
+                        <span id="justificacionCount">0</span> caracteres
+                    </div>
+                </div>
+
+                <!-- Botones -->
+                <div class="form-actions">
+                    <a href="{{ url_for('listar_propuestas') }}" class="btn btn-outline">Cancelar</a>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        Publicar Propuesta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

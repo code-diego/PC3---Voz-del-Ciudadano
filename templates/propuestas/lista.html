@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Propuestas Legislativas{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Propuestas Legislativas</h1>
+            <a href="{{ url_for('formulario_crear_propuesta') }}" class="btn btn-primary">
+                Crear Nueva Propuesta
+            </a>
+        </div>
+
+        <!-- Filtros por estado -->
+        <div class="filter-bar">
+            <span class="filter-label">Filtrar por estado:</span>
+            <div class="filter-buttons">
+                <a href="{{ url_for('listar_propuestas') }}" 
+                    class="filter-btn {% if not estado_filtro %}active{% endif %}">
+                    Todas
+                </a>
+                <a href="{{ url_for('listar_propuestas', estado='activa') }}" 
+                    class="filter-btn {% if estado_filtro == 'activa' %}active{% endif %}">
+                    🟢 Activas
+                </a>
+                <a href="{{ url_for('listar_propuestas', estado='congelada') }}" 
+                    class="filter-btn {% if estado_filtro == 'congelada' %}active{% endif %}">
+                    🔵 Congeladas
+                </a>
+                <a href="{{ url_for('listar_propuestas', estado='enviada') }}" 
+                    class="filter-btn {% if estado_filtro == 'enviada' %}active{% endif %}">
+                    📨 Enviadas
+                </a>
+                <a href="{{ url_for('listar_propuestas', estado='derivada') }}" 
+                    class="filter-btn {% if estado_filtro == 'derivada' %}active{% endif %}">
+                    📌 Derivadas
+                </a>
+            </div>
+        </div>
+
+        <!-- Lista de propuestas -->
+        {% if propuestas %}
+            <div class="proposals-grid">
+                {% for propuesta in propuestas %}
+                    <div class="proposal-card">
+                        <div class="proposal-card-header">
+                            <span class="badge badge-{{ propuesta.estado }}">{{ propuesta.estado|upper }}</span>
+                            <span class="proposal-date">{{ propuesta.fecha_creacion.strftime('%d/%m/%Y') }}</span>
+                        </div>
+                        <h3 class="proposal-title">
+                            <a href="{{ url_for('ver_propuesta', propuesta_id=propuesta.id) }}">
+                                {{ propuesta.titulo }}
+                            </a>
+                        </h3>
+                        <p class="proposal-excerpt">
+                            {{ propuesta.descripcion[:200] }}{% if propuesta.descripcion|length > 200 %}...{% endif %}
+                        </p>
+                        <div class="proposal-meta">
+                            <span class="meta-item">
+                                DNI: {{ propuesta.dni_creador[:4] }}****
+                            </span>
+                        </div>
+                        <div class="proposal-card-footer">
+                            <div class="proposal-signatures">
+                                <span class="signature-count">
+                                    {{ "{:,}".format(firmas_por_propuesta.get(propuesta.id, 0)) }} firmas
+                                </span>
+                            </div>
+                            <a href="{{ url_for('ver_propuesta', propuesta_id=propuesta.id) }}" class="btn btn-sm btn-primary">
+                                Ver Detalle
+                            </a>
+                        </div>
+                        <!-- Barra de progreso mini -->
+                        {% set prog = ((firmas_por_propuesta.get(propuesta.id, 0) / 25000) * 100) %}
+                        <div class="progress-bar-mini">
+                            <div class="progress-fill-mini" style="width: {{ [prog, 100]|min }}%"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon"></div>
+                <h3>No se encontraron propuestas</h3>
+                {% if estado_filtro %}
+                    <p>No hay propuestas con estado "{{ estado_filtro }}".</p>
+                    <a href="{{ url_for('listar_propuestas') }}" class="btn btn-outline">Ver Todas</a>
+                {% else %}
+                    <p>Sé el primero en crear una iniciativa legislativa.</p>
+                    <a href="{{ url_for('formulario_crear_propuesta') }}" class="btn btn-primary">Crear Propuesta</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+# Compilados de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+dist/
+build/
+
+# Base de datos local (SQLite)
+instance/
+*.db
+
+# Archivos de configuración de IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Archivos de sistema operativo
+.DS_Store
+Thumbs.db

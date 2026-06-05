@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Panel del Congreso{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Panel de la Oficina del Congreso</h1>
+        </div>
+        <p class="page-subtitle-text">
+            Revisión y gestión de expedientes legislativos recibidos de la ciudadanía.
+        </p>
+
+        <!-- Filtros por estado -->
+        <div class="filter-bar">
+            <span class="filter-label">Filtrar expedientes:</span>
+            <div class="filter-buttons">
+                <a href="{{ url_for('panel_congreso') }}" 
+                    class="filter-btn {% if not estado_filtro %}active{% endif %}">
+                    Todos
+                </a>
+                <a href="{{ url_for('panel_congreso', estado='congelado') }}" 
+                    class="filter-btn {% if estado_filtro == 'congelado' %}active{% endif %}">
+                    🔵 Congelados
+                </a>
+                <a href="{{ url_for('panel_congreso', estado='aprobado') }}" 
+                    class="filter-btn {% if estado_filtro == 'aprobado' %}active{% endif %}">
+                    ✅ Aprobados
+                </a>
+                <a href="{{ url_for('panel_congreso', estado='derivado') }}" 
+                    class="filter-btn {% if estado_filtro == 'derivado' %}active{% endif %}">
+                    📌 Derivados
+                </a>
+            </div>
+        </div>
+
+        <!-- Lista de expedientes -->
+        {% if expedientes %}
+            <div class="expedientes-table-wrapper">
+                <table class="expedientes-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Propuesta</th>
+                            <th>Fecha Congelamiento</th>
+                            <th>Estado</th>
+                            <th>Comisión</th>
+                            <th>Hash SHA-256</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expediente in expedientes %}
+                            <tr>
+                                <td class="td-id">#{{ expediente.id }}</td>
+                                <td class="td-propuesta">
+                                    <strong>{{ expediente.propuesta.titulo }}</strong>
+                                </td>
+                                <td class="td-fecha">
+                                    {{ expediente.fecha_congelamiento.strftime('%d/%m/%Y %H:%M') }}
+                                </td>
+                                <td>
+                                    <span class="badge badge-{{ expediente.estado }}">
+                                        {{ expediente.estado|upper }}
+                                    </span>
+                                </td>
+                                <td class="td-comision">
+                                    {% if expediente.comision_derivada %}
+                                        {{ expediente.comision_derivada }}
+                                    {% else %}
+                                        <span class="text-muted">Sin asignar</span>
+                                    {% endif %}
+                                </td>
+                                <td class="td-hash">
+                                    <code class="hash-short" title="{{ expediente.hash_criptografico }}">
+                                        {{ expediente.hash_criptografico[:16] }}...
+                                    </code>
+                                </td>
+                                <td class="td-actions">
+                                    <a href="{{ url_for('revisar_expediente', expediente_id=expediente.id) }}"
+                                        class="btn btn-sm btn-primary">
+                                        Revisar
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon"></div>
+                <h3>No hay expedientes</h3>
+                {% if estado_filtro %}
+                    <p>No se encontraron expedientes con estado "{{ estado_filtro }}".</p>
+                    <a href="{{ url_for('panel_congreso') }}" class="btn btn-outline">Ver Todos</a>
+                {% else %}
+                    <p>Aún no se han recibido expedientes de la ciudadanía.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

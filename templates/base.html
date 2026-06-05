@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Voz del Ciudadano{% endblock %} | Iniciativas Legislativas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-brand">
+                <span class="nav-icon">🏛️</span>
+                <span class="nav-title">Voz del Ciudadano</span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    Inicio
+                </a>
+                <a href="{{ url_for('listar_propuestas') }}" class="nav-link {% if request.endpoint in ['listar_propuestas', 'ver_propuesta'] %}active{% endif %}">
+                    Propuestas
+                </a>
+                <a href="{{ url_for('formulario_crear_propuesta') }}" class="nav-link {% if request.endpoint == 'formulario_crear_propuesta' %}active{% endif %}">
+                    Crear Propuesta
+                </a>
+                <a href="{{ url_for('panel_congreso') }}" class="nav-link nav-link-congreso {% if 'congreso' in request.endpoint|default('', true) %}active{% endif %}">
+                    Panel del Congreso
+                </a>
+            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Menú">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}" role="alert">
+                        <span class="flash-text">{{ message }}</span>
+                        <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Cerrar">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <span>🏛️ Voz del Ciudadano</span>
+            </div>
+            <div class="footer-info">
+                <p>&copy; 2026 Voz del Ciudadano.</p>
+                <p class="footer-legal">Amparado en el Art. 2° inc. 17 de la Constitución Política del Perú.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Revisar Expediente #{{ expediente.id }}{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        
+        <a href="{{ url_for('panel_congreso') }}" class="back-link">← Volver al Panel del Congreso</a>
+        
+        <!-- Encabezado del expediente -->
+        <div class="expediente-header">
+            <div class="expediente-title-row">
+                <h1 class="page-title">Expediente #{{ expediente.id }}</h1>
+                <span class="badge badge-lg badge-{{ expediente.estado }}">{{ expediente.estado|upper }}</span>
+            </div>
+            <h2 class="expediente-propuesta-title">{{ expediente.propuesta.titulo }}</h2>
+        </div>
+
+        <div class="detail-grid">
+            <!-- Columna principal -->
+            <div class="detail-main">
+                
+                <!-- Información criptográfica -->
+                <div class="content-card card-crypto">
+                    <h2 class="card-title">Integridad Criptográfica</h2>
+                    <div class="card-body">
+                        <div class="crypto-info">
+                            <div class="info-row">
+                                <span class="info-label">Hash SHA-256:</span>
+                                <code class="hash-display">{{ expediente.hash_criptografico }}</code>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Fecha de Congelamiento:</span>
+                                <span>{{ expediente.fecha_congelamiento.strftime('%d/%m/%Y %H:%M:%S UTC') }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Total de Firmas:</span>
+                                <span class="firmas-total">{{ "{:,}".format(total_firmas) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Componentes del Expediente (Patrón Composite) -->
+                <div class="content-card">
+                    <h2 class="card-title">Componentes del Expediente (Patrón Composite)</h2>
+                    <div class="card-body">
+                        <div class="composite-summary">
+                            {% for tipo, cantidad in conteo.items() %}
+                                <div class="composite-item">
+                                    <span class="composite-type">
+                                            {{ tipo|capitalize }}{% if tipo != 'propuesta' %}s{% endif %}
+                                    </span>
+                                    <span class="composite-count">{{ cantidad }}{% if tipo == 'firma' %} (mostrando){% endif %}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalle de la Propuesta (desde Composite) -->
+                {% if resumen.get('propuesta') %}
+                    <div class="content-card">
+                        <h2 class="card-title">Propuesta</h2>
+                        <div class="card-body">
+                            {% for prop in resumen['propuesta'] %}
+                                <div class="composite-detail">
+                                    <h3>{{ prop.titulo }}</h3>
+                                    <p><strong>Descripción:</strong> {{ prop.descripcion }}</p>
+                                    <p><strong>Justificación:</strong> {{ prop.justificacion }}</p>
+                                    <div class="detail-meta-inline">
+                                        <span>Estado: <span class="badge badge-{{ prop.estado }}">{{ prop.estado|upper }}</span></span>
+                                        <span>Creador: DNI {{ prop.dni_creador[:4] }}****</span>
+                                        <span>Fecha: {{ prop.fecha_creacion }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Comentarios (desde Composite) -->
+                {% if resumen.get('comentario') %}
+                    <div class="content-card">
+                        <h2 class="card-title">Comentarios</h2>
+                        <div class="card-body">
+                            <div class="comments-list">
+                                {% for com in resumen['comentario'] %}
+                                    <div class="comment-item">
+                                        <div class="comment-header">
+                                            <span class="comment-author">DNI: {{ com.dni[:4] }}****</span>
+                                            <span class="comment-date">{{ com.fecha }}</span>
+                                        </div>
+                                        <p class="comment-text">{{ com.texto }}</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Documentos (desde Composite) -->
+                {% if resumen.get('documento') %}
+                    <div class="content-card">
+                        <h2 class="card-title">Documentos</h2>
+                        <div class="card-body">
+                            <div class="documents-list">
+                                {% for doc in resumen['documento'] %}
+                                    <div class="document-item">
+                                        <span class="doc-icon"></span>
+                                        <div class="doc-info">
+                                            <span class="doc-name">{{ doc.nombre }}</span>
+                                            <span class="doc-type">{{ doc.tipo }}</span>
+                                        </div>
+                                        <span class="doc-date">{{ doc.fecha }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Muestra de Firmas (desde Composite) -->
+                {% if resumen.get('firma') %}
+                    <div class="content-card">
+                        <h2 class="card-title">Muestra de Firmas (últimas 20 de {{ "{:,}".format(total_firmas) }})</h2>
+                        <div class="card-body">
+                            <div class="firmas-grid">
+                                {% for firma in resumen['firma'] %}
+                                    <div class="firma-item">
+                                        <span class="firma-dni">{{ firma.dni[:4] }}****</span>
+                                        <span class="firma-date">{{ firma.fecha }}</span>
+                                        <code class="firma-hash" title="{{ firma.hash_firma }}">{{ firma.hash_firma[:12] }}...</code>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Columna lateral - Acciones -->
+            <div class="detail-sidebar">
+                
+                <!-- Acciones del Congreso -->
+                <div class="sidebar-card card-actions">
+                    <h3 class="sidebar-title">Acciones</h3>
+                    
+                    <!-- Aprobar Expediente -->
+                    {% if expediente.estado in ('congelado', 'enviado') %}
+                        <form method="POST" 
+                              action="{{ url_for('aprobar_expediente', expediente_id=expediente.id) }}" 
+                              class="action-form"
+                              onsubmit="return confirmarAccion('¿Está seguro de APROBAR este expediente?')">
+                            <button type="submit" class="btn btn-success btn-block">
+                                Aprobar Expediente
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <!-- Derivar a Comisión -->
+                    {% if expediente.estado in ('congelado', 'enviado', 'aprobado') %}
+                        <div class="derivar-section">
+                            <h4 class="action-subtitle">Derivar a Comisión</h4>
+                            <form method="POST" 
+                                  action="{{ url_for('derivar_expediente', expediente_id=expediente.id) }}"
+                                  onsubmit="return confirmarAccion('¿Está seguro de derivar este expediente a la comisión seleccionada?')">
+                                <div class="form-group">
+                                    <select name="comision" class="form-select" required>
+                                        <option value="">Seleccionar comisión...</option>
+                                        {% for comision in comisiones %}
+                                            <option value="{{ comision }}" 
+                                                {% if expediente.comision_derivada == comision %}selected{% endif %}>
+                                                {{ comision }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    Derivar a Comisión
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+
+                    <!-- Si ya está derivado, mostrar info -->
+                    {% if expediente.comision_derivada %}
+                        <div class="comision-info">
+                            <h4 class="action-subtitle">Comisión Asignada</h4>
+                            <div class="comision-badge-lg">
+                                {{ expediente.comision_derivada }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if expediente.estado == 'derivado' %}
+                        <div class="estado-final">
+                            <p>Este expediente ha sido procesado completamente.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Info del Estado -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">Estado del Proceso</h3>
+                    <div class="process-timeline">
+                        <div class="timeline-item {% if expediente.estado in ('congelado', 'aprobado', 'derivado') %}completed{% endif %}">
+                            <span class="timeline-dot"></span>
+                            <span class="timeline-text">Congelado</span>
+                        </div>
+                        <div class="timeline-item {% if expediente.estado in ('aprobado', 'derivado') %}completed{% endif %}">
+                            <span class="timeline-dot"></span>
+                            <span class="timeline-text">Aprobado</span>
+                        </div>
+                        <div class="timeline-item {% if expediente.estado == 'derivado' %}completed{% endif %}">
+                            <span class="timeline-dot"></span>
+                            <span class="timeline-text">Derivado a Comisión</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}{{ propuesta.titulo }}{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        
+        <!-- Encabezado de la propuesta -->
+        <div class="detail-header">
+            <a href="{{ url_for('listar_propuestas') }}" class="back-link">← Volver a Propuestas</a>
+            <div class="detail-title-row">
+                <h1 class="detail-title">{{ propuesta.titulo }}</h1>
+                <span class="badge badge-lg badge-{{ propuesta.estado }}">{{ propuesta.estado|upper }}</span>
+            </div>
+            <div class="detail-meta">
+                <span class="meta-item">{{ propuesta.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</span>
+                <span class="meta-item">Creador: DNI {{ propuesta.dni_creador[:4] }}****</span>
+                {% if propuesta.fecha_cierre %}
+                    <span class="meta-item">Cerrada: {{ propuesta.fecha_cierre.strftime('%d/%m/%Y %H:%M') }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-grid">
+            <!-- Columna principal -->
+            <div class="detail-main">
+                
+                <!-- Descripción -->
+                <div class="content-card">
+                    <h2 class="card-title">Descripción</h2>
+                    <div class="card-body">
+                        <p>{{ propuesta.descripcion }}</p>
+                    </div>
+                </div>
+
+                <!-- Justificación -->
+                <div class="content-card">
+                    <h2 class="card-title">Justificación</h2>
+                    <div class="card-body">
+                        <p>{{ propuesta.justificacion }}</p>
+                    </div>
+                </div>
+
+                <!-- Expediente (si existe) -->
+                {% if propuesta.expediente %}
+                    <div class="content-card card-expediente">
+                        <h2 class="card-title">Expediente Congelado</h2>
+                        <div class="card-body">
+                            <div class="expediente-info">
+                                <div class="info-row">
+                                    <span class="info-label">Estado:</span>
+                                    <span class="badge badge-{{ propuesta.expediente.estado }}">
+                                        {{ propuesta.expediente.estado|upper }}
+                                    </span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Fecha de Congelamiento:</span>
+                                    <span>{{ propuesta.expediente.fecha_congelamiento.strftime('%d/%m/%Y %H:%M') }}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Hash SHA-256:</span>
+                                    <code class="hash-display">{{ propuesta.expediente.hash_criptografico }}</code>
+                                </div>
+                                {% if propuesta.expediente.comision_derivada %}
+                                    <div class="info-row">
+                                        <span class="info-label">Comisión:</span>
+                                        <span class="comision-badge">{{ propuesta.expediente.comision_derivada }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Sección de Comentarios -->
+                <div class="content-card">
+                    <h2 class="card-title">Comentarios ({{ comentarios|length }})</h2>
+                    <div class="card-body">
+                        
+                        <!-- Formulario para agregar comentario -->
+                        <form method="POST" action="{{ url_for('comentar_propuesta', propuesta_id=propuesta.id) }}" class="comment-form">
+                            <div class="form-row">
+                                <div class="form-group form-group-inline">
+                                    <input type="text" 
+                                            name="dni" 
+                                            class="form-input dni-input" 
+                                            placeholder="Tu DNI (8 dígitos)"
+                                            maxlength="8"
+                                            pattern="\d{8}"
+                                            inputmode="numeric"
+                                            required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <textarea name="texto" 
+                                            class="form-textarea" 
+                                            rows="3"
+                                            placeholder="Escribe tu comentario sobre esta propuesta..."
+                                            required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                Comentar
+                            </button>
+                        </form>
+
+                        <!-- Lista de comentarios -->
+                        {% if comentarios %}
+                            <div class="comments-list">
+                                {% for comentario in comentarios %}
+                                    <div class="comment-item">
+                                        <div class="comment-header">
+                                            <span class="comment-author">DNI: {{ comentario.dni[:4] }}****</span>
+                                            <span class="comment-date">{{ comentario.fecha.strftime('%d/%m/%Y %H:%M') }}</span>
+                                        </div>
+                                        <p class="comment-text">{{ comentario.texto }}</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="empty-text">Aún no hay comentarios. ¡Sé el primero en opinar!</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Documentos adjuntos -->
+                {% if propuesta.documentos %}
+                    <div class="content-card">
+                        <h2 class="card-title">Documentos Adjuntos</h2>
+                        <div class="card-body">
+                            <div class="documents-list">
+                                {% for doc in propuesta.documentos %}
+                                    <div class="document-item">
+                                        <span class="doc-icon"></span>
+                                        <div class="doc-info">
+                                            <span class="doc-name">{{ doc.nombre }}</span>
+                                            <span class="doc-type">{{ doc.tipo }}</span>
+                                        </div>
+                                        <span class="doc-date">{{ doc.fecha.strftime('%d/%m/%Y') }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Columna lateral -->
+            <div class="detail-sidebar">
+                
+                <!-- Progreso de firmas -->
+                <div class="sidebar-card card-signatures">
+                    <h3 class="sidebar-title">Firmas Ciudadanas</h3>
+                    <div class="signature-counter">
+                        <span class="counter-number">{{ "{:,}".format(conteo_firmas) }}</span>
+                        <span class="counter-total">de 25,000</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ progreso }}%">
+                            <span class="progress-text">{{ "%.1f"|format(progreso) }}%</span>
+                        </div>
+                    </div>
+                    <p class="firmas-restantes">
+                        {% if conteo_firmas >= 25000 %}
+                            ¡Meta alcanzada!
+                        {% else %}
+                            Faltan {{ "{:,}".format(25000 - conteo_firmas) }} firmas
+                        {% endif %}
+                    </p>
+
+                    <!-- Formulario para firmar (solo si la propuesta está activa) -->
+                    {% if propuesta.estado == 'activa' %}
+                        <form method="POST" action="{{ url_for('firmar_propuesta', propuesta_id=propuesta.id) }}" class="sign-form">
+                            <div class="form-group">
+                                <input type="text" 
+                                       name="dni" 
+                                       class="form-input dni-input" 
+                                       placeholder="Tu DNI (8 dígitos)"
+                                       maxlength="8"
+                                       pattern="\d{8}"
+                                       inputmode="numeric"
+                                       required>
+                            </div>
+                            <button type="submit" class="btn btn-accent btn-block">
+                                Firmar esta Propuesta
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="sign-closed">
+                            La recolección de firmas está cerrada
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Firmas recientes -->
+                {% if firmas_recientes %}
+                    <div class="sidebar-card">
+                        <h3 class="sidebar-title">Firmas Recientes</h3>
+                        <div class="recent-signatures">
+                            {% for firma in firmas_recientes %}
+                                <div class="recent-sig-item">
+                                    <span class="sig-dni">DNI: {{ firma.dni[:4] }}****</span>
+                                    <span class="sig-date">{{ firma.fecha.strftime('%d/%m/%Y') }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
